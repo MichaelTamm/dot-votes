@@ -1,0 +1,67 @@
+{
+  "entities": {
+    "DotVote": {
+      "title": "DotVote",
+      "description": "A single dot-voting campaign",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Title of the voting campaign"
+        },
+        "dotsPerVoter": {
+          "type": "number",
+          "description": "Number of dots each voter is allowed to spend"
+        },
+        "_status": {
+          "type": "string",
+          "enum": ["creating", "active", "closed", "archived"],
+          "description": "Status of the voting"
+        },
+        "_metadata": {
+          "type": "object",
+          "properties": {
+            "owner": { "type": "string" },
+            "createdAt": { "type": "string", "format": "date-time" },
+            "closedAt": { "type": "string", "format": "date-time" },
+            "archivedAt": { "type": "string", "format": "date-time" }
+          }
+        },
+        "options": {
+          "type": "array",
+          "description": "List of options that can be voted on"
+        }
+      },
+      "required": ["title", "dotsPerVoter", "_status", "options"]
+    },
+    "Dot": {
+      "title": "Dot",
+      "description": "Dots allocated by a single anonymous voter",
+      "type": "object",
+      "properties": {
+        "votes": {
+          "type": "object",
+          "description": "Map of option title to number of dots allocated"
+        },
+        "_metadata": {
+          "type": "object",
+          "properties": {
+            "userAgent": { "type": "string" },
+            "createdAt": { "type": "string", "format": "date-time" }
+          }
+        }
+      },
+      "required": ["votes"]
+    }
+  },
+  "firestore": {
+    "/dot-votes/{code}": {
+      "schema": "DotVote",
+      "description": "Direct access to a dot voting campaign by its numeric code"
+    },
+    "/dot-votes/{code}/dots/{userId}": {
+      "schema": "Dot",
+      "description": "Access to a specific user's votes for a campaign"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper to check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Match the main dot-votes documents
+    match /dot-votes/{code} {
+      // Everyone can read dot-votes
+      allow read: if true;
+      
+      // Creating a dot-vote:
+      // - Must be authenticated
+      // - The owner field in metadata must match the user's UID
+      allow create: if isAuthenticated() && 
+        request.resource.data._metadata.owner == request.auth.uid;
+        
+      // Updating or deleting a dot-vote:
+      // - Must be authenticated
+      // - Must be the owner of the dot-vote
+      allow update, delete: if isAuthenticated() && 
+        resource.data._metadata.owner == request.auth.uid;
+        
+      // Match the dots subcollection (submitted votes)
+      match /dots/{userId} {
+        // Everyone can read votes (needed for real-time progress bars and results)
+        allow read: if true;
+        
+        // Creating votes:
+        // - User must be authenticated (anonymously or via email)
+        // - User can only write to their own document matching their auth.uid
+        allow create: if isAuthenticated() && request.auth.uid == userId;
+        
+        // Submitted votes cannot be changed or deleted
+        allow update, delete: if false;
+      }
+    }
+  }
+}
