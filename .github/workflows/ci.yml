@@ -34,3 +34,12 @@ jobs:
 
     - name: Run Playwright Tests (Mock Mode)
       run: npx playwright test
+
+    - name: Deploy to Firebase Hosting
+      if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+      uses: FirebaseExtended/action-hosting-deploy@v0
+      with:
+        repoToken: ${{ secrets.GITHUB_TOKEN }}
+        firebaseServiceAccount: ${{ secrets.FIREBASE_HOSTING_SERVICE_ACCOUNT }}
+        channelId: live
+        projectId: gen-lang-client-0667002513
