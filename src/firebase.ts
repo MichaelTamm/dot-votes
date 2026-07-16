@@ -6,7 +6,9 @@ import {
   createUserWithEmailAndPassword,
   signOut as fbSignOut, 
   onAuthStateChanged,
-  User as FirebaseUser
+  User as FirebaseUser,
+  signInWithPopup,
+  GoogleAuthProvider
 } from 'firebase/auth';
 import { 
   getFirestore, 
@@ -187,6 +189,22 @@ export const signInAnonymously = async () => {
     return mockCurrentUser;
   } else {
     const cred = await fbSignInAnonymously(auth);
+    return cred.user;
+  }
+};
+
+export const loginWithGoogle = async () => {
+  if (isMockMode()) {
+    mockCurrentUser = {
+      uid: "mock-user-123",
+      email: "mock-user@gmail.com",
+      isAnonymous: false
+    };
+    triggerMockAuthListeners();
+    return mockCurrentUser;
+  } else {
+    const provider = new GoogleAuthProvider();
+    const cred = await signInWithPopup(auth, provider);
     return cred.user;
   }
 };

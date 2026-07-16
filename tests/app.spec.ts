@@ -34,10 +34,8 @@ test.describe('DotVote - Feature Tests (Offline Mock Mode)', () => {
     // React-admin's AuthProvider intercepts and redirects to /login
     await expect(page).toHaveURL(/.*\/login/);
 
-    // Enter email credentials
-    await page.fill('input[type="email"]', 'admin@dotvotes.de');
-    await page.fill('input[type="password"]', 'any-password');
-    await page.click('button[type="submit"]');
+    // Click Google Login
+    await page.click('#google-login-btn');
 
     // Successfully logged in in mock mode, redirects to main dot-votes list (Dashboard)
     await expect(page).toHaveURL(/.*\/dot-votes/);
@@ -53,9 +51,7 @@ test.describe('DotVote - Feature Tests (Offline Mock Mode)', () => {
     await page.goto('/dot-votes?mock=true');
     
     // Log in
-    await page.fill('input[type="email"]', 'admin@dotvotes.de');
-    await page.fill('input[type="password"]', 'any-password');
-    await page.click('button[type="submit"]');
+    await page.click('#google-login-btn');
     
     await expect(page.locator('h4:has-text("Deine Abstimmungen")')).toBeVisible();
 
@@ -75,9 +71,7 @@ test.describe('DotVote - Feature Tests (Offline Mock Mode)', () => {
     await page.goto('/dot-votes/create?mock=true');
 
     // Fill login
-    await page.fill('input[type="email"]', 'admin@dotvotes.de');
-    await page.fill('input[type="password"]', 'any-password');
-    await page.click('button[type="submit"]');
+    await page.click('#google-login-btn');
 
     // Wait for form to load
     await expect(page.locator('#poll-title-input')).toBeVisible();

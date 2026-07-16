@@ -6,16 +6,15 @@ import {
   updatePollStatus, 
   getOwnerPolls, 
   getCurrentUserUid, 
-  loginWithEmail, 
+  loginWithGoogle, 
   signOutUser, 
   getCurrentUser 
 } from './firebase';
 
 export const authProvider: AuthProvider = {
-  login: async ({ username, password }) => {
+  login: async () => {
     try {
-      // Treat the email address as the identifier. We use password123 as the standard credential for ease of testing.
-      await loginWithEmail(username);
+      await loginWithGoogle();
       return Promise.resolve();
     } catch (err: any) {
       return Promise.reject(new Error(err.message || 'Login fehlgeschlagen.'));
