@@ -133,7 +133,7 @@ const OptionsInput = (props: any) => {
                           id={`option-delete-${index}`}
                           type="button"
                           onClick={() => handleRemoveOption(index)}
-                          className="mt-3 text-slate-400 hover:text-red-500 transition-colors p-1"
+                          className="mt-3 text-slate-400 hover:text-red-500 transition-colors p-1 cursor-pointer"
                         >
                           <Trash2 size={18} />
                         </button>

@@ -23,7 +23,7 @@ export default function App() {
         <CustomRoutes noLayout>
           {/* Public Landings, Voting views and Presenter screens */}
           <Route path="/" element={<Home />} />
-          <Route path="/vote/:code" element={<VoteView />} />
+          <Route path="/abstimmung/:code" element={<VoteView />} />
           <Route path="/present/:code" element={<ShowView />} />
         </CustomRoutes>
         

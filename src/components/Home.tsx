@@ -21,7 +21,7 @@ export default function Home() {
         if (poll._status === 'archived') {
           setError('Diese Abstimmung wurde archiviert.');
         } else {
-          navigate(`/vote/${code.trim()}`);
+          navigate(`/abstimmung/${code.trim()}`);
         }
       } else {
         setError('Ungültiger Abstimmungs-Code. Bitte überprüfe die Eingabe.');
@@ -45,7 +45,7 @@ export default function Home() {
           <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
             <div className="w-4 h-4 bg-white rounded-full"></div>
           </div>
-          <h1 className="text-xl font-bold tracking-tight">DotVote</h1>
+          <h1 className="text-xl font-bold tracking-tight">dot-votes</h1>
         </div>
       </header>
 
@@ -87,7 +87,7 @@ export default function Home() {
               id="submit-code-btn"
               type="submit"
               disabled={loading || !code.trim()}
-              className="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-100 disabled:opacity-50"
+              className="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-100 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
             >
               {loading ? 'Laden...' : 'Teilnehmen'}
               <ArrowRight size={20} />
@@ -97,9 +97,6 @@ export default function Home() {
 
         {/* Right Side: Create Vote */}
         <div id="create_section" className="flex-1 bg-gradient-to-br from-indigo-900 to-indigo-950 text-white rounded-2xl p-8 lg:p-12 flex flex-col justify-between shadow-xl relative overflow-hidden">
-          {/* Subtle design element */}
-          <div className="absolute -right-16 -bottom-16 w-64 h-64 bg-indigo-800 rounded-full opacity-10"></div>
-          
           <div>
             <div className="w-12 h-12 bg-indigo-850 text-indigo-400 rounded-xl flex items-center justify-center mb-6 border border-indigo-850">
               <PlusCircle size={24} />
@@ -128,7 +125,7 @@ export default function Home() {
           <button
             id="start-create-btn"
             onClick={handleCreateClick}
-            className="w-full py-4 bg-white text-indigo-950 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-indigo-50 transition-all shadow-lg"
+            className="w-full py-4 bg-white text-indigo-950 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-indigo-50 transition-all shadow-lg cursor-pointer"
           >
             Los geht's ...
             <ArrowRight size={20} />

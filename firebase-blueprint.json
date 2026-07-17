@@ -1,38 +1,75 @@
 {
   "entities": {
-    "DotVote": {
-      "title": "DotVote",
-      "description": "A single dot-voting campaign",
+    "Abstimmung": {
+      "title": "Abstimmung",
+      "description": "Eine Abstimmung, bei der Teilnehmer Dots auf Optionen verteilen",
       "type": "object",
       "properties": {
         "title": {
           "type": "string",
-          "description": "Title of the voting campaign"
+          "description": "Titel der Abstimmung"
         },
         "dotsPerVoter": {
           "type": "number",
-          "description": "Number of dots each voter is allowed to spend"
+          "description": "Anzahl der Dots, die jeder Teilnehmer verteilen darf"
         },
         "_status": {
           "type": "string",
-          "enum": ["creating", "active", "closed", "archived"],
-          "description": "Status of the voting"
+          "enum": [
+            "creating",
+            "active",
+            "closed",
+            "archived"
+          ],
+          "description": "Status der Abstimmung"
         },
         "_metadata": {
           "type": "object",
           "properties": {
-            "owner": { "type": "string" },
-            "createdAt": { "type": "string", "format": "date-time" },
-            "closedAt": { "type": "string", "format": "date-time" },
-            "archivedAt": { "type": "string", "format": "date-time" }
+            "owner": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "closedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "archivedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
           }
         },
         "options": {
           "type": "array",
-          "description": "List of options that can be voted on"
+          "description": "Liste der Optionen, auf denen Dots verteilt werden können",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Titel der Option"
+              },
+              "description": {
+                "type": "string",
+                "description": "Optionaler Beschreibungstext der Option"
+              }
+            },
+            "required": [
+              "title"
+            ]
+          }
         }
       },
-      "required": ["title", "dotsPerVoter", "_status", "options"]
+      "required": [
+        "title",
+        "dotsPerVoter",
+        "_status",
+        "options"
+      ]
     },
     "Dot": {
       "title": "Dot",
@@ -41,22 +78,34 @@
       "properties": {
         "votes": {
           "type": "object",
-          "description": "Map of option title to number of dots allocated"
+          "description": "Zuordnung von Optionstitel zur Anzahl der vergebenen Dots",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Anzahl der Dots für diese Option"
+          }
         },
         "_metadata": {
           "type": "object",
           "properties": {
-            "userAgent": { "type": "string" },
-            "createdAt": { "type": "string", "format": "date-time" }
+            "userAgent": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
           }
         }
       },
-      "required": ["votes"]
+      "required": [
+        "votes"
+      ]
     }
   },
   "firestore": {
     "/dot-votes/{code}": {
-      "schema": "DotVote",
+      "schema": "dot-votes",
       "description": "Direct access to a dot voting campaign by its numeric code"
     },
     "/dot-votes/{code}/dots/{userId}": {

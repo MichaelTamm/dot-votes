@@ -24,7 +24,7 @@ export default function LoginPage() {
           <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
             <div className="w-4 h-4 bg-white rounded-full"></div>
           </div>
-          <h1 className="text-xl font-bold tracking-tight">DotVote</h1>
+          <h1 className="text-xl font-bold tracking-tight">dot-votes</h1>
         </div>
         <h2 className="text-2xl font-extrabold text-slate-900 mb-2">Anmelden</h2>
         <p className="text-slate-500 text-sm mb-6">Melde dich an, um Abstimmungen zu erstellen und zu verwalten.</p>

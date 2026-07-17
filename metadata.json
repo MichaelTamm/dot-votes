@@ -1,5 +1,5 @@
 {
-  "name": "DotVote",
+  "name": "dot-votes",
   "description": "Eine interaktive, moderne Online-Dot-Voting Web-App für Gruppenentscheidungen und agiles Priorisieren in Echtzeit.",
   "requestFramePermissions": [],
   "majorCapabilities": [

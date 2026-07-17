@@ -1,28 +1,35 @@
-import { initializeApp, getApps } from 'firebase/app';
-import { 
-  getAuth, 
-  signInAnonymously as fbSignInAnonymously, 
-  signInWithEmailAndPassword, 
-  createUserWithEmailAndPassword,
-  signOut as fbSignOut, 
+import {getApps, initializeApp} from 'firebase/app';
+import {getAnalytics} from "firebase/analytics";
+import {
+  getAuth,
+  GoogleAuthProvider,
   onAuthStateChanged,
-  User as FirebaseUser,
+  signInAnonymously as fbSignInAnonymously,
   signInWithPopup,
-  GoogleAuthProvider
+  signOut as fbSignOut
 } from 'firebase/auth';
-import { 
-  getFirestore, 
-  doc, 
-  getDoc, 
-  setDoc, 
-  updateDoc, 
-  collection, 
-  query, 
-  where, 
-  getDocs, 
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  getFirestore,
   onSnapshot,
-  getDocFromServer
+  query,
+  setDoc,
+  updateDoc,
+  where
 } from 'firebase/firestore';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBsXyvEIfCVU86SE_5iGJvdUPLlvnf6cvo",
+  authDomain: "dot-votes.web.app",
+  projectId: "dot-votes",
+  storageBucket: "dot-votes.firebasestorage.app",
+  messagingSenderId: "501264983015",
+  appId: "1:501264983015:web:6250b1322500ca768c5342",
+  measurementId: "G-MVY0W57X01"
+};
 
 // Check if we are running in Mock Mode (URL contains mock=true or sessionStorage has mock mode active)
 const getQueryParam = (name: string) => {
@@ -41,38 +48,19 @@ export const isMockMode = () => {
   return sessionStorage.getItem('dot_votes_mock') === 'true';
 };
 
-// Default Firebase Configuration from firebase-applet-config.json
-const firebaseConfig = {
-  apiKey: "AIzaSyCfpTew1ebG_PpgzIwAbtM_txQvaaKa3Ag",
-  authDomain: "gen-lang-client-0667002513.firebaseapp.com",
-  projectId: "gen-lang-client-0667002513",
-  storageBucket: "gen-lang-client-0667002513.firebasestorage.app",
-  messagingSenderId: "863342058172",
-  appId: "1:863342058172:web:0c23110ed80a17f6b38eb9"
-};
 
 // Initialize real Firebase only if NOT in mock mode
 let app;
 let auth: any;
-let db: any;
+let firestore: any;
+let analytics: any;
 
 if (!isMockMode()) {
   try {
     app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
     auth = getAuth(app);
-    db = getFirestore(app, 'ai-studio-f11bd71d-de05-4591-99e7-d87c9d6d9b9c');
-
-    // Validate connection to Firestore as required by the Firebase Skill Guidelines
-    const testConnection = async () => {
-      try {
-        await getDocFromServer(doc(db, 'test', 'connection'));
-      } catch (error: any) {
-        if (error instanceof Error && error.message.includes('client is offline')) {
-          console.error("Please check your Firebase configuration or internet connection.");
-        }
-      }
-    };
-    testConnection();
+    firestore = getFirestore(app);
+    analytics = getAnalytics(app);
   } catch (error) {
     console.error("Failed to initialize real Firebase:", error);
   }
@@ -81,6 +69,7 @@ if (!isMockMode()) {
 // ----------------------------------------------------------------------------
 // LOCAL MOCK STORE
 // ----------------------------------------------------------------------------
+
 const getMockData = () => {
   const defaultPolls = {
     "123456": {
@@ -151,6 +140,7 @@ const triggerMockAuthListeners = () => {
 // ----------------------------------------------------------------------------
 // AUTHENTICATION INTERFACE
 // ----------------------------------------------------------------------------
+
 export const subscribeToAuth = (callback: (user: any) => void) => {
   if (isMockMode()) {
     mockAuthListeners.push(callback);
@@ -204,38 +194,10 @@ export const loginWithGoogle = async () => {
     return mockCurrentUser;
   } else {
     const provider = new GoogleAuthProvider();
+    // Only request profile, not email ...
+    provider.addScope("profile");
     const cred = await signInWithPopup(auth, provider);
     return cred.user;
-  }
-};
-
-export const loginWithEmail = async (email: string) => {
-  if (isMockMode()) {
-    // Simulated Email Login for testing/mocking
-    mockCurrentUser = {
-      uid: "mock-user-123",
-      email: email,
-      isAnonymous: false
-    };
-    triggerMockAuthListeners();
-    return mockCurrentUser;
-  } else {
-    // Attempt standard sign in. If user does not exist or credentials fail, try to automatically register them.
-    // This enables an incredibly fluid self-service onboarding flow.
-    try {
-      const cred = await signInWithEmailAndPassword(auth, email, "password123");
-      return cred.user;
-    } catch (err: any) {
-      if (err?.code === 'auth/user-not-found' || err?.code === 'auth/invalid-credential' || err?.message?.includes('INVALID_LOGIN_CREDENTIALS')) {
-        try {
-          const cred = await createUserWithEmailAndPassword(auth, email, "password123");
-          return cred.user;
-        } catch (signupErr) {
-          throw signupErr;
-        }
-      }
-      throw err;
-    }
   }
 };
 
@@ -318,7 +280,7 @@ export const createPoll = async (title: string, options: PollOption[], dotsPerVo
       const max = Math.pow(10, digits) - 1;
       const randomCode = Math.floor(min + Math.random() * (max - min + 1)).toString();
       
-      const docRef = doc(db, 'dot-votes', randomCode);
+      const docRef = doc(firestore, 'dot-votes', randomCode);
       const docSnap = await getDoc(docRef);
       
       if (!docSnap.exists()) {
@@ -365,7 +327,7 @@ export const getPoll = async (code: string): Promise<Poll | null> => {
     const polls = getMockData();
     return polls[code] || null;
   } else {
-    const docRef = doc(db, 'dot-votes', code);
+    const docRef = doc(firestore, 'dot-votes', code);
     const docSnap = await getDoc(docRef);
     if (!docSnap.exists()) return null;
     const data = docSnap.data();
@@ -398,7 +360,7 @@ export const updatePollStatus = async (code: string, status: 'active' | 'closed'
       setMockData(polls);
     }
   } else {
-    const docRef = doc(db, 'dot-votes', code);
+    const docRef = doc(firestore, 'dot-votes', code);
     await updateDoc(docRef, updateFields);
   }
 };
@@ -413,7 +375,7 @@ export const updatePollOptions = async (code: string, title: string, options: Po
       setMockData(polls);
     }
   } else {
-    const docRef = doc(db, 'dot-votes', code);
+    const docRef = doc(firestore, 'dot-votes', code);
     await updateDoc(docRef, { title, options, dotsPerVoter });
   }
 };
@@ -423,7 +385,7 @@ export const getOwnerPolls = async (ownerUid: string): Promise<Poll[]> => {
     const polls = getMockData();
     return Object.values(polls).filter((p: any) => p._metadata.owner === ownerUid) as Poll[];
   } else {
-    const q = query(collection(db, 'dot-votes'), where('_metadata.owner', '==', ownerUid));
+    const q = query(collection(firestore, 'dot-votes'), where('_metadata.owner', '==', ownerUid));
     const snap = await getDocs(q);
     const list: Poll[] = [];
     snap.forEach(docSnap => {
@@ -460,7 +422,7 @@ export const submitVotes = async (code: string, voterUid: string, votes: Record<
     currentVotes[voterUid] = docData;
     saveMockVotes(code, currentVotes);
   } else {
-    const voteDocRef = doc(db, 'dot-votes', code, 'dots', voterUid);
+    const voteDocRef = doc(firestore, 'dot-votes', code, 'dots', voterUid);
     await setDoc(voteDocRef, docData);
   }
 };
@@ -480,7 +442,7 @@ export const subscribeToVotes = (code: string, callback: (votes: any[]) => void)
       window.removeEventListener('mock-votes-updated', handleUpdate);
     };
   } else {
-    const colRef = collection(db, 'dot-votes', code, 'dots');
+    const colRef = collection(firestore, 'dot-votes', code, 'dots');
     return onSnapshot(colRef, (snapshot) => {
       const votesList: any[] = [];
       snapshot.forEach(docSnap => {

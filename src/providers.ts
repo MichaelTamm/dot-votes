@@ -26,7 +26,7 @@ export const authProvider: AuthProvider = {
   },
   checkAuth: () => {
     const uid = getCurrentUserUid();
-    return uid ? Promise.resolve() : Promise.reject();
+    return uid ? Promise.resolve() : Promise.reject({ message: false });
   },
   checkError: (error) => {
     const status = error?.status;

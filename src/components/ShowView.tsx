@@ -55,7 +55,7 @@ export default function ShowView() {
           <p className="text-red-600 font-bold text-lg mb-4">{error || 'Fehler beim Laden.'}</p>
           <button 
             onClick={() => navigate('/dot-votes')} 
-            className="px-6 py-2.5 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-all"
+            className="px-6 py-2.5 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-all cursor-pointer"
           >
             Zurück zum Dashboard
           </button>
@@ -64,7 +64,7 @@ export default function ShowView() {
     );
   }
 
-  const voteUrl = `${window.location.origin}/vote/${code}`;
+  const voteUrl = `${window.location.origin}/abstimmung/${code}`;
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(voteUrl)}`;
 
   // Calculate results mapping option index/title to dots count
@@ -111,7 +111,7 @@ export default function ShowView() {
           <button 
             id="back-to-dashboard-header"
             onClick={() => navigate('/dot-votes')}
-            className="text-slate-400 hover:text-slate-600 transition-colors mr-2"
+            className="text-slate-400 hover:text-slate-600 transition-colors mr-2 cursor-pointer"
             title="Zurück zum Dashboard"
           >
             <ArrowLeft size={20} />
@@ -119,7 +119,7 @@ export default function ShowView() {
           <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
             <div className="w-4 h-4 bg-white rounded-full"></div>
           </div>
-          <h1 className="text-xl font-bold tracking-tight">DotVote <span className="text-slate-400 font-medium">| Präsentation</span></h1>
+          <h1 className="text-xl font-bold tracking-tight">dot-votes <span className="text-slate-400 font-medium">| Präsentation</span></h1>
         </div>
         <div className="flex items-center gap-4">
           <button
@@ -308,7 +308,7 @@ export default function ShowView() {
           <button 
             id="back-to-dashboard-footer"
             onClick={() => navigate('/dot-votes')} 
-            className="px-6 py-3 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl font-bold transition-all text-sm flex items-center gap-2"
+            className="px-6 py-3 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl font-bold transition-all text-sm flex items-center gap-2 cursor-pointer"
           >
             <LogOut size={16} />
             Präsentation beenden

@@ -107,7 +107,7 @@ export default function VoteView() {
           <p className="text-red-600 font-bold text-lg mb-4">{error || 'Fehler beim Laden.'}</p>
           <button 
             onClick={() => navigate('/')} 
-            className="px-6 py-2.5 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-all"
+            className="px-6 py-2.5 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-all cursor-pointer"
           >
             Zurück zur Startseite
           </button>
@@ -244,7 +244,7 @@ export default function VoteView() {
           <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
             <div className="w-4 h-4 bg-white rounded-full"></div>
           </div>
-          <h1 className="text-xl font-bold tracking-tight">DotVote <span className="text-slate-400 font-medium">| Abstimmung</span></h1>
+          <h1 className="text-xl font-bold tracking-tight">dot-votes <span className="text-slate-400 font-medium">| Abstimmung</span></h1>
         </div>
         <div className="shrink-0 flex items-center gap-2">
           {poll._status === 'active' ? (
