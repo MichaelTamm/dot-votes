@@ -70,15 +70,15 @@ export const subscribeToAuth = (callback: (user: any) => void) => {
   return onAuthStateChanged(auth, callback);
 };
 
-export const getCurrentUserUid = (): string | null => {
-  return auth?.currentUser?.uid || null;
-};
-
-export const getCurrentUser = () => {
+export const getCurrentUser = async () => {
+  // After a page load, Firebase restores the login asynchronously
+  await auth?.authStateReady();
   return auth?.currentUser || null;
 };
 
-export const signInAnonymously = async () => {
+export const getCurrentUserOrSignInAnonymously = async () => {
+  const currentUser = await getCurrentUser();
+  if (currentUser) return currentUser;
   const cred = await fbSignInAnonymously(auth);
   return cred.user;
 };

@@ -2,13 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
   getPoll, 
-  signInAnonymously, 
+  getCurrentUserOrSignInAnonymously, 
   submitVotes, 
   subscribeToAuth, 
   Poll 
 } from '../firebase';
 import { CheckCircle, AlertCircle, RefreshCw, Vote, HelpCircle, ArrowLeft } from 'lucide-react';
 import { motion } from 'motion/react';
+import OptionDescription from '../OptionDescription';
 
 export default function VoteView() {
   const { code } = useParams<{ code: string }>();
@@ -24,13 +25,13 @@ export default function VoteView() {
   const [clickHistory, setClickHistory] = useState<string[]>([]);
   const [votedSuccessfully, setVotedSuccessfully] = useState(false);
 
-  // Authenticate voter anonymously and load Poll
+  // Authenticate voter and load Poll
   useEffect(() => {
     if (!code) return;
 
     const initializeVoterAndPoll = async () => {
       try {
-        const user = await signInAnonymously();
+        const user = await getCurrentUserOrSignInAnonymously();
         setUserId(user.uid);
 
         const data = await getPoll(code);
@@ -295,9 +296,7 @@ export default function VoteView() {
                   <h3 className="text-lg font-bold text-slate-800 mb-2 group-hover:text-indigo-900 transition-colors break-words pr-6">
                     {opt.title}
                   </h3>
-                  <p className="text-slate-500 text-sm leading-relaxed mb-6 break-words">
-                    {opt.description || 'Keine Beschreibung vorhanden.'}
-                  </p>
+                  <OptionDescription description={opt.description} />
                 </div>
 
                 {/* Bottom colored dots indicator */}

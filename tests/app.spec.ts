@@ -1,3 +1,4 @@
+import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { expect, loginWithGoogle, test } from "./fixtures";
 
 test("1. Startseite - Code-Eingabe leitet zum Vote-View weiter", async ({
@@ -240,4 +241,84 @@ test("7. Dashboard - Sortierung nach Titel", async ({
   await expect(codes).toHaveText([closedPollCode, activePollCode]);
   await page.getByRole("button", { name: "Titel" }).click();
   await expect(codes).toHaveText([activePollCode, closedPollCode]);
+});
+
+test("8. Vote-View - Fehlermeldung, wenn die anonyme Anmeldung deaktiviert ist", async ({
+  page,
+  activePollCode,
+}) => {
+  // The emulator always allows anonymous sign-in, so respond like Firebase does when it is disabled
+  await page.route("**/accounts:signUp?*", (route) =>
+    route.fulfill({
+      status: 400,
+      json: { error: { code: 400, message: "ADMIN_ONLY_OPERATION" } },
+    }),
+  );
+  const consoleErrorPromise = page.waitForEvent("console", (message) =>
+    message.text().includes("auth/admin-restricted-operation"),
+  );
+
+  await page.goto(`/abstimmung/${activePollCode}`);
+
+  await consoleErrorPromise;
+  await expect(page.getByText("Verbindung zum Server fehlgeschlagen.")).toBeVisible();
+});
+
+test("9. Vote-View - Angemeldeter Benutzer bleibt angemeldet und stimmt mit seinem Konto ab", async ({
+  page,
+  pollOwner,
+  activePollCode,
+}) => {
+  await page.goto("/aktuelle-abstimmungen");
+  await loginWithGoogle(page, pollOwner);
+  await expect(page.getByText(activePollCode)).toBeVisible();
+
+  await page.goto(`/abstimmung/${activePollCode}`);
+  await page.click("#vote-option-card-0");
+  await page.click("#finalize-vote-btn");
+  await expect(page.getByText("Vielen Dank!")).toBeVisible();
+
+  const ownVote = await getDoc(
+    doc(pollOwner.firestore, "dot-votes", activePollCode, "dots", pollOwner.uid),
+  );
+  expect(ownVote.exists()).toBe(true);
+
+  await page.goto("/aktuelle-abstimmungen");
+  await expect(page.getByText(activePollCode)).toBeVisible();
+});
+
+test("10. Anmeldung - Anonymer Teilnehmer muss sich für den Admin-Bereich anmelden", async ({
+  page,
+  activePollCode,
+}) => {
+  await page.goto(`/abstimmung/${activePollCode}`);
+  await expect(page.locator("#vote-poll-title")).toBeVisible();
+
+  await page.goto("/aktuelle-abstimmungen");
+  await expect(page.locator("#google-login-btn")).toBeVisible();
+});
+
+test("11. Optionen - Beschreibung wird als Markdown dargestellt", async ({
+  page,
+  pollOwner,
+  activePollCode,
+}) => {
+  await updateDoc(doc(pollOwner.firestore, "dot-votes", activePollCode), {
+    options: [
+      {
+        title: "Künstliche Intelligenz",
+        description: "Erste Zeile\nZweite Zeile\n\n- **Neuronale Netze**\n- [Sprachmodelle](https://example.com)",
+      },
+      { title: "Betriebssysteme", description: "" },
+    ],
+  });
+
+  for (const path of [`/abstimmung/${activePollCode}`, `/present/${activePollCode}`]) {
+    await page.goto(path);
+    await expect(page.locator("p", { hasText: "Erste Zeile" }).locator("br")).toHaveCount(1);
+    await expect(page.getByRole("listitem")).toHaveCount(2);
+    await expect(page.locator("strong", { hasText: "Neuronale Netze" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sprachmodelle" })).toBeVisible();
+    await expect(page.getByText("Keine Beschreibung vorhanden.")).toBeVisible();
+  }
 });

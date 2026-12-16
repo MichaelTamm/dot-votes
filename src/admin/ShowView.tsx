@@ -4,6 +4,7 @@ import { useGetOne } from 'react-admin';
 import { subscribeToVotes, updatePollStatus, Poll } from '../firebase';
 import { QrCode, Users, Trophy, Play, CheckCircle, RefreshCw, LogOut, ArrowLeft } from 'lucide-react';
 import { motion } from 'motion/react';
+import OptionDescription from '../OptionDescription';
 
 export default function ShowView() {
   const { code } = useParams<{ code: string }>();
@@ -217,9 +218,7 @@ export default function ShowView() {
                         {opt.title}
                       </h3>
                     </div>
-                    <p className="text-slate-500 text-sm leading-relaxed mb-6 break-words">
-                      {opt.description || 'Keine Beschreibung vorhanden.'}
-                    </p>
+                    <OptionDescription description={opt.description} />
                   </div>
 
                   {/* Render Visual Dot Icons */}

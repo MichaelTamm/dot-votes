@@ -1,5 +1,5 @@
 import { AuthProvider } from 'react-admin';
-import { loginWithGoogle, signOutUser, getCurrentUserUid, getCurrentUser } from './firebase';
+import { loginWithGoogle, signOutUser, getCurrentUser } from './firebase';
 import { translateFirebaseError } from './firebaseErrors';
 
 export const authProvider: AuthProvider = {
@@ -15,9 +15,10 @@ export const authProvider: AuthProvider = {
     await signOutUser();
     return Promise.resolve();
   },
-  checkAuth: () => {
-    const uid = getCurrentUserUid();
-    return uid ? Promise.resolve() : Promise.reject({ message: false });
+  checkAuth: async () => {
+    const user = await getCurrentUser();
+    // Voters are signed in anonymously, but must not enter the admin area
+    return user && !user.isAnonymous ? Promise.resolve() : Promise.reject({ message: false });
   },
   checkError: (error) => {
     const status = error?.status;
@@ -25,8 +26,8 @@ export const authProvider: AuthProvider = {
     return Promise.resolve();
   },
   getPermissions: () => Promise.resolve(''),
-  getIdentity: () => {
-    const user = getCurrentUser();
+  getIdentity: async () => {
+    const user = await getCurrentUser();
     if (user) {
       const provider = user.providerData?.[0];
       return Promise.resolve({
