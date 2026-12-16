@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getPoll, subscribeToVotes, updatePollStatus, Poll, isMockMode } from '../firebase';
+import { getPoll, subscribeToVotes, updatePollStatus, Poll } from '../firebase';
 import { QrCode, Users, Trophy, Play, CheckCircle, RefreshCw, LogOut, ArrowLeft } from 'lucide-react';
 import { motion } from 'motion/react';
 

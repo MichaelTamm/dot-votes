@@ -32,7 +32,7 @@ jobs:
     - name: Install Playwright Browsers
       run: npx playwright install --with-deps
 
-    - name: Run Playwright Tests (Mock Mode)
+    - name: Run Playwright Tests
       run: npx playwright test
 
     - name: Deploy to Firebase Hosting

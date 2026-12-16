@@ -1,25 +1,26 @@
-import { expect, test } from "@playwright/test";
+import { expect, loginWithGoogle, test } from "./fixtures";
 
 test("1. Startseite - Code-Eingabe leitet zum Vote-View weiter", async ({
   page,
+  activePollCode,
 }) => {
-  // Navigate to homepage in mock mode
-  await page.goto("/?mock=true");
+  // Navigate to homepage
+  await page.goto("/");
   await expect(page.locator('h1:has-text("dot-votes")')).toBeVisible();
 
   // Verify both columns are present
   await expect(page.locator("#join_section")).toBeVisible();
   await expect(page.locator("#create_section")).toBeVisible();
 
-  // Type a mock-supported poll code (123456)
+  // Type the code of an existing poll
   const codeInput = page.locator("#vote-code");
-  await codeInput.fill("123456");
+  await codeInput.fill(activePollCode);
 
   // Submit form (click "Teilnehmen")
   await page.click("#submit-code-btn");
 
-  // Should redirect to Vote-View for 123456
-  await expect(page).toHaveURL("/abstimmung/123456");
+  // Should redirect to the Vote-View of that poll
+  await expect(page).toHaveURL(`/abstimmung/${activePollCode}`);
 
   // Verify we are indeed on the voting page of that poll
   await expect(page.locator("#vote-poll-title")).toContainText(
@@ -29,8 +30,11 @@ test("1. Startseite - Code-Eingabe leitet zum Vote-View weiter", async ({
 
 test('2. Startseite - "Los geht\'s" leitet zur Anmeldung und dann zum Dashboard weiter', async ({
   page,
+  pollOwner,
+  activePollCode,
+  closedPollCode,
 }) => {
-  await page.goto("/?mock=true");
+  await page.goto("/");
 
   // Click "Los geht's ..." to trigger auth flow
   await page.click("#start-create-btn");
@@ -39,13 +43,15 @@ test('2. Startseite - "Los geht\'s" leitet zur Anmeldung und dann zum Dashboard 
   await expect(page).toHaveURL(/.*\/login/);
 
   // Click Google Login
-  await page.click("#google-login-btn");
+  await loginWithGoogle(page, pollOwner);
 
-  // Successfully logged in in mock mode, redirects to main dot-votes list (Dashboard)
+  // Successfully logged in, redirects to main dot-votes list (Dashboard)
   await expect(page).toHaveURL(/.*\/dot-votes/);
   await expect(page.locator('h4:has-text("Deine Abstimmungen")')).toBeVisible();
 
-  // Verify mock polls are rendered in the datagrid list
+  // Verify polls are rendered in the datagrid list
+  await expect(page.locator(`text=${activePollCode}`)).toBeVisible();
+  await expect(page.locator(`text=${closedPollCode}`)).toBeVisible();
   await expect(page.locator("text=Performance Optimierung Q4")).toBeVisible();
   await expect(
     page.locator("text=Muster-Abstimmung (Abgeschlossen)"),
@@ -54,34 +60,39 @@ test('2. Startseite - "Los geht\'s" leitet zur Anmeldung und dann zum Dashboard 
 
 test('3. Dashboard - "Präsentieren" Button öffnet den Show-View', async ({
   page,
+  pollOwner,
+  activePollCode,
 }) => {
-  // Pre-log in by navigating directly to dot-votes in mock mode
-  await page.goto("/dot-votes?mock=true");
+  // Pre-log in by navigating directly to dot-votes
+  await page.goto("/dot-votes");
 
   // Log in
-  await page.click("#google-login-btn");
+  await loginWithGoogle(page, pollOwner);
 
   await expect(page.locator('h4:has-text("Deine Abstimmungen")')).toBeVisible();
 
-  // Click "Präsentieren" on the first item (id: 123456)
-  await page.click("#present-btn-123456");
+  // Click "Präsentieren" on the active poll
+  await page.click(`#present-btn-${activePollCode}`);
 
   // Should redirect to present screen
-  await expect(page).toHaveURL(/.*\/present\/123456/);
+  await expect(page).toHaveURL(`/present/${activePollCode}`);
   await expect(page.locator("#present-poll-title")).toContainText(
     "Performance Optimierung Q4",
   );
 
   // Verify QR Code image is generated and visible
   await expect(page.locator("#qr-code-img")).toBeVisible();
-  await expect(page.locator("#present-voting-code")).toContainText("123456");
+  await expect(page.locator("#present-voting-code")).toContainText(activePollCode);
 });
 
-test("4. Formular - Erstellen einer neuen Abstimmung", async ({ page }) => {
-  await page.goto("/dot-votes/create?mock=true");
+test("4. Formular - Erstellen einer neuen Abstimmung", async ({
+  page,
+  pollOwner,
+}) => {
+  await page.goto("/dot-votes/create");
 
   // Fill login
-  await page.click("#google-login-btn");
+  await loginWithGoogle(page, pollOwner);
 
   // Wait for form to load
   await expect(page.locator("#poll-title-input")).toBeVisible();
@@ -110,9 +121,11 @@ test("4. Formular - Erstellen einer neuen Abstimmung", async ({ page }) => {
 
 test("5. Vote-View - Interaktive Dot-Vergabe, Zurücknehmen und Abschluss", async ({
   page,
+  pollOwner,
+  activePollCode,
 }) => {
   // Open voting view directly
-  await page.goto("/abstimmung/123456?mock=true");
+  await page.goto(`/abstimmung/${activePollCode}`);
 
   // Verify title and instruction text
   await expect(page.locator("#vote-poll-title")).toContainText(

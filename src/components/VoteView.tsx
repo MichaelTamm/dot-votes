@@ -5,8 +5,7 @@ import {
   signInAnonymously, 
   submitVotes, 
   subscribeToAuth, 
-  Poll, 
-  isMockMode 
+  Poll 
 } from '../firebase';
 import { CheckCircle, AlertCircle, RefreshCw, Vote, HelpCircle, ArrowLeft } from 'lucide-react';
 import { motion } from 'motion/react';
