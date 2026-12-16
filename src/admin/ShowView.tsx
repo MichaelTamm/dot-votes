@@ -25,7 +25,7 @@ export default function ShowView() {
   if (isPending) {
     return (
       <div className="min-h-screen bg-[#f8f9fa] flex items-center justify-center font-sans">
-        <p className="text-lg font-semibold text-slate-500 animate-pulse">Abstimmung wird geladen...</p>
+        <p className="text-lg font-semibold text-slate-500 animate-pulse">Abstimmung wird geladen ...</p>
       </div>
     );
   }
@@ -39,7 +39,7 @@ export default function ShowView() {
             onClick={() => navigate('/aktuelle-abstimmungen')} 
             className="px-6 py-2.5 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-all cursor-pointer"
           >
-            Zurück zum Dashboard
+            Zurück zur Übersicht
           </button>
         </div>
       </div>
@@ -89,7 +89,7 @@ export default function ShowView() {
             id="back-to-dashboard-header"
             onClick={() => navigate('/aktuelle-abstimmungen')}
             className="text-slate-400 hover:text-slate-600 transition-colors mr-2 cursor-pointer"
-            title="Zurück zum Dashboard"
+            title="Zurück zur Übersicht"
           >
             <ArrowLeft size={20} />
           </button>
@@ -134,7 +134,7 @@ export default function ShowView() {
               <img 
                 id="qr-code-img"
                 src={qrCodeUrl} 
-                alt="QR Code zum Abstimmen" 
+                alt="QR-Code zum Abstimmen" 
                 referrerPolicy="no-referrer"
                 className="w-48 h-48 lg:w-56 lg:h-56 object-contain"
               />
@@ -161,7 +161,7 @@ export default function ShowView() {
                 {poll.title}
               </h2>
               <p className="text-slate-500 font-medium">
-                Satzung: <span className="font-bold text-slate-700">{poll.dotsPerVoter} Dots</span> pro Teilnehmer
+                Regel: <span className="font-bold text-slate-700">{poll.dotsPerVoter} Dots</span> pro Teilnehmer
               </p>
             </div>
             <div className="shrink-0">
@@ -261,7 +261,7 @@ export default function ShowView() {
           </div>
           <div className="w-[1px] bg-slate-200 h-12 rounded-full hidden md:block"></div>
           <div className="hidden md:block">
-            <p className="text-xs text-slate-400 uppercase font-black tracking-wider">Vergebene Punkte</p>
+            <p className="text-xs text-slate-400 uppercase font-black tracking-wider">Vergebene Dots</p>
             <p id="present-total-dots" className="text-lg font-extrabold text-slate-900">{totalDotsAllocated} Dots</p>
           </div>
         </div>

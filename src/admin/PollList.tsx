@@ -34,6 +34,7 @@ export default function PollList() {
       <List 
         actions={hasCreate ? <ListActions /> : false}
         empty={hasCreate ? <EmptyState /> : <Typography>Keine archivierten Abstimmungen vorhanden.</Typography>}
+        error={<Typography sx={{ p: 2 }}>Die Abstimmungen konnten nicht geladen werden. Bitte versuche es später erneut.</Typography>}
         sort={{ field: '_metadata.createdAt', order: 'DESC' }}
         sx={{
           '& .RaList-main': { 
@@ -74,7 +75,7 @@ export default function PollList() {
             )}
           />
           <TextField source="title" label="Titel" sx={{ fontWeight: 'bold' }} />
-          <NumberField source="dotsPerVoter" label="Dots pro Voter" />
+          <NumberField source="dotsPerVoter" label="Dots pro Teilnehmer" />
           <StatusBadge label="Status" />
           
           <PresentButton label="Präsentation" />
@@ -88,8 +89,6 @@ export default function PollList() {
               id="delete-btn"
               label="Archivieren" 
               mutationMode="pessimistic"
-              confirmTitle="Abstimmung archivieren"
-              confirmContent="Möchtest du diese Abstimmung wirklich archivieren?"
               sx={{ color: '#ef4444', fontWeight: 'bold' }} 
             />
           )}

@@ -89,7 +89,7 @@ export default function Home() {
               disabled={loading || !code.trim()}
               className="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-100 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
             >
-              {loading ? 'Laden...' : 'Teilnehmen'}
+              {loading ? 'Wird geladen ...' : 'Teilnehmen'}
               <ArrowRight size={20} />
             </button>
           </form>
@@ -109,7 +109,7 @@ export default function Home() {
             <ul className="space-y-3 mb-8 text-indigo-100 text-sm">
               <li className="flex items-center gap-2">
                 <CheckCircle size={16} className="text-indigo-400 shrink-0" />
-                <span>Interaktive Punktevergabe in Echtzeit</span>
+                <span>Interaktive Dot-Vergabe in Echtzeit</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle size={16} className="text-indigo-400 shrink-0" />

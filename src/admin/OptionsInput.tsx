@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useInput } from 'react-admin';
+import { useInput, ValidationError } from 'react-admin';
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
 import { Button, Card, Box, Typography, FormHelperText } from '@mui/material';
 import { GripVertical, Trash2, Plus } from 'lucide-react';
@@ -59,7 +59,10 @@ const OptionsInput = (props: any) => {
         Füge mindestens zwei Optionen hinzu. Ziehe sie an dem Griffsymbol, um die Reihenfolge anzupassen.
       </Typography>
 
-      <DragDropContext onDragEnd={onDragEnd}>
+      <DragDropContext
+        onDragEnd={onDragEnd}
+        dragHandleUsageInstructions="Drücke die Leertaste, um die Option aufzunehmen. Verschiebe sie mit den Pfeiltasten und lege sie mit der Leertaste ab. Mit Escape brichst du ab."
+      >
         <Droppable droppableId="options-list">
           {(provided) => (
             <div {...provided.droppableProps} ref={provided.innerRef} className="space-y-3">
@@ -148,7 +151,7 @@ const OptionsInput = (props: any) => {
 
       {error && (
         <FormHelperText error sx={{ mt: 1, fontWeight: 'bold' }}>
-          {error.message}
+          <ValidationError error={error.message as string} />
         </FormHelperText>
       )}
     </Box>

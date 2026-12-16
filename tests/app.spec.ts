@@ -105,6 +105,10 @@ test("4. Formular - Erstellen einer neuen Abstimmung", async ({
   await page.fill("#option-title-0", "Vorschlag Eins");
   await page.fill("#option-desc-0", "Beschreibung für Vorschlag Eins");
 
+  // A missing option title is reported
+  await page.click('button[type="submit"]');
+  await expect(page.getByText("Jede Option benötigt mindestens einen Titel.")).toBeVisible();
+
   await page.fill("#option-title-1", "Vorschlag Zwei");
 
   // Add a third option
@@ -198,7 +202,9 @@ test("6. Archiv - Abstimmung archivieren und wiederherstellen", async ({
   // Archive the active poll
   const activePollRow = page.getByRole("row").filter({ hasText: activePollCode });
   await activePollRow.getByRole("button", { name: "Archivieren" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Confirm" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Möchtest du diese Abstimmung wirklich archivieren?");
+  await dialog.getByRole("button", { name: "Bestätigen" }).click();
   await expect(activePollRow).toBeHidden();
 
   // Only the archived poll is listed in the archive

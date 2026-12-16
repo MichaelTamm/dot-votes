@@ -12,6 +12,7 @@ const ListActions = () => (
         borderRadius: '12px',
         px: 3,
         py: 1.5,
+        color: '#ffffff',
         backgroundColor: '#4f46e5',
         fontWeight: 'bold',
         textTransform: 'none',

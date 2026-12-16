@@ -16,7 +16,7 @@ export const PollEdit = () => (
         </Typography>
       </div>
     </Box>
-    <Edit actions={<EditActions />} mutationMode="pessimistic">
+    <Edit title="Abstimmung bearbeiten" actions={<EditActions />} mutationMode="pessimistic">
       <PollForm>
         <SelectInput
           id="poll-status-select"
@@ -24,7 +24,7 @@ export const PollEdit = () => (
           label="Status"
           choices={[
             { id: 'active', name: 'Aktiv' },
-            { id: 'closed', name: 'Beendet (Abgeschlossen)' },
+            { id: 'closed', name: 'Beendet' },
             { id: 'archived', name: 'Archiviert' }
           ]}
           sx={{ minWidth: '220px' }}

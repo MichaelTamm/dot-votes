@@ -18,6 +18,7 @@ import {
 import { getApps } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { PollSchema } from './schemas';
+import { translateFirebaseError } from './firebaseErrors';
 
 const db = () => getFirestore(getApps()[0]);
 const currentUid = () => getAuth(getApps()[0])?.currentUser?.uid;
@@ -26,7 +27,7 @@ const currentUid = () => getAuth(getApps()[0])?.currentUser?.uid;
 // FIRESTORE DATA PROVIDER
 // ----------------------------------------------------------------------------
 
-export const firestoreDataProvider: DataProvider = {
+const untranslatedDataProvider: DataProvider = {
   getList: async (resource, params) => {
     const firestore = db();
     const uid = currentUid();
@@ -85,7 +86,7 @@ export const firestoreDataProvider: DataProvider = {
   getOne: async (_resource, params) => {
     const firestore = db();
     const docSnap = await getDoc(doc(firestore, 'dot-votes', params.id.toString()));
-    if (!docSnap.exists()) throw new Error('Abstimmung existiert nicht');
+    if (!docSnap.exists()) throw new Error('Diese Abstimmung existiert nicht.');
     const d = docSnap.data();
     const result = PollSchema.safeParse({
       id: docSnap.id,
@@ -95,7 +96,7 @@ export const firestoreDataProvider: DataProvider = {
       _metadata: d._metadata,
       options: d.options || []
     });
-    if (!result.success) throw new Error('Ungültige Daten');
+    if (!result.success) throw new Error('Die Daten dieser Abstimmung sind ungültig.');
     return { data: result.data } as any;
   },
 
@@ -119,7 +120,7 @@ export const firestoreDataProvider: DataProvider = {
     const firestore = db();
     const { title, options, dotsPerVoter } = params.data;
     const uid = currentUid();
-    if (!uid) throw new Error('Nicht authentifiziert');
+    if (!uid) throw new Error('Bitte melde dich erneut an.');
 
     let digits = 6;
     let code = '';
@@ -182,3 +183,10 @@ export const firestoreDataProvider: DataProvider = {
 
   deleteMany: async () => ({ data: [] } as any),
 };
+
+export const firestoreDataProvider = Object.fromEntries(
+  Object.entries(untranslatedDataProvider).map(([methodName, method]) => [
+    methodName,
+    (...args: any[]) => method(...args).catch((error: unknown) => { throw translateFirebaseError(error); })
+  ])
+) as DataProvider;

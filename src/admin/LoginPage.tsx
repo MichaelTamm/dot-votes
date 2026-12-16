@@ -11,7 +11,7 @@ export default function LoginPage() {
     try {
       await login({});
     } catch (error: any) {
-      notify(error?.message || 'Login mit Google fehlgeschlagen.', { type: 'error' });
+      notify(error?.message || 'Anmeldung mit Google fehlgeschlagen.', { type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -36,7 +36,7 @@ export default function LoginPage() {
           className="w-full py-3 px-4 border border-slate-200 rounded-xl text-slate-700 bg-white hover:bg-slate-50 font-bold transition-all shadow-sm flex items-center justify-center gap-3 disabled:opacity-50 cursor-pointer"
         >
           {loading ? (
-            <span>Wird angemeldet...</span>
+            <span>Anmeldung läuft ...</span>
           ) : (
             <>
               <svg className="w-5 h-5" viewBox="0 0 24 24">

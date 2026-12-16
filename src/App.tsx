@@ -1,6 +1,8 @@
 import React from 'react';
 import {Admin, CustomRoutes, Resource} from 'react-admin';
 import {BrowserRouter, Route} from 'react-router-dom';
+import polyglotI18nProvider from 'ra-i18n-polyglot';
+import {germanMessages} from './germanMessages';
 import {authProvider} from './authProvider';
 import {firestoreDataProvider} from './firestoreDataProvider.ts';
 import {appTheme} from './theme';
@@ -13,6 +15,8 @@ import ShowView from './admin/ShowView';
 import LoginPage from './admin/LoginPage';
 import {CustomLayout} from './admin/CustomLayout';
 
+const i18nProvider = polyglotI18nProvider(() => germanMessages, 'de');
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -20,6 +24,7 @@ export default function App() {
         theme={appTheme} 
         dataProvider={firestoreDataProvider}
         authProvider={authProvider}
+        i18nProvider={i18nProvider}
         loginPage={LoginPage}
         layout={CustomLayout}
         disableTelemetry

@@ -50,6 +50,7 @@ let firestore: any;
 try {
   const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
   auth = getAuth(app);
+  auth.languageCode = 'de';
   firestore = getFirestore(app);
   if (useEmulators) {
     connectAuthEmulator(auth, `http://127.0.0.1:${emulators.auth.port}`, { disableWarnings: true });

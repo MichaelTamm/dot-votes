@@ -9,9 +9,9 @@ export const PollCreate = () => (
       Neue Abstimmung erstellen
     </Typography>
     <Typography variant="body2" sx={{ color: '#64748b', mb: 4 }}>
-      Trage den Titel und die Optionen ein. Eine eindeutige PIN wird automatisch beim Erstellen vergeben.
+      Trage den Titel und die Optionen ein. Ein eindeutiger Abstimmungs-Code wird beim Erstellen automatisch vergeben.
     </Typography>
-    <Create redirect="list">
+    <Create title="Neue Abstimmung" redirect="list">
       <PollForm defaultDotsValue={5} />
     </Create>
   </Box>

@@ -1,13 +1,14 @@
 import { AuthProvider } from 'react-admin';
 import { loginWithGoogle, signOutUser, getCurrentUserUid, getCurrentUser } from './firebase';
+import { translateFirebaseError } from './firebaseErrors';
 
 export const authProvider: AuthProvider = {
   login: async () => {
     try {
       await loginWithGoogle();
       return Promise.resolve();
-    } catch (err: any) {
-      return Promise.reject(new Error(err.message || 'Login fehlgeschlagen.'));
+    } catch (err) {
+      return Promise.reject(translateFirebaseError(err));
     }
   },
   logout: async () => {

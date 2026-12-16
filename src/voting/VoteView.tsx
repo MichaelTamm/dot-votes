@@ -69,7 +69,7 @@ export default function VoteView() {
         }
       } catch (err) {
         console.error(err);
-        setError('Verbindung zu den Abstimmungs-Servern fehlgeschlagen.');
+        setError('Verbindung zum Server fehlgeschlagen.');
       } finally {
         setLoading(false);
       }
@@ -89,7 +89,7 @@ export default function VoteView() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#f8f9fa] flex items-center justify-center font-sans">
-        <p className="text-lg font-semibold text-slate-500 animate-pulse">Abstimmung wird geladen...</p>
+        <p className="text-lg font-semibold text-slate-500 animate-pulse">Abstimmung wird geladen ...</p>
       </div>
     );
   }
@@ -238,7 +238,7 @@ export default function VoteView() {
             </span>
           ) : (
             <span id="vote-badge-closed" className="px-3 py-1 bg-slate-100 text-slate-500 border border-slate-200 rounded-full text-xs font-bold uppercase tracking-wide">
-              Geschlossen
+              Beendet
             </span>
           )}
           <span className="text-xs font-mono text-slate-400 hidden sm:inline">Code: #{code}</span>
@@ -253,10 +253,10 @@ export default function VoteView() {
           </h2>
           <p id="instruction-text" className="text-slate-600 italic text-base lg:text-lg leading-relaxed bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
             {isAllDotsSpent ? (
-              <span>Du hast alle Dots vergeben, klicke unten auf den Button <span className="text-indigo-600 font-bold">(Fertig)</span> um deine Dots abzugeben.</span>
+              <span>Du hast alle Dots vergeben, klicke unten auf <span className="text-indigo-600 font-bold">„Abstimmung abschließen“</span>, um deine Dots abzugeben.</span>
             ) : (
               <span>
-                Du hast noch <span className="text-indigo-600 font-black not-italic bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">{remainingDots}</span> Dots. Klicke auf eine Karte, um dieser einen Dot zu geben. Klicke die Karte mehrmals an, um ihr mehrere Dots zu geben. Wenn Du Dich vertan hast, klicke einfach unten auf den Button (Dot zurücknehmen).
+                Du hast noch <span className="text-indigo-600 font-black not-italic bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">{remainingDots}</span> Dots. Klicke auf eine Karte, um dieser einen Dot zu geben. Klicke die Karte mehrmals an, um ihr mehrere Dots zu geben. Wenn du dich vertan hast, klicke unten auf „Dot zurücknehmen“.
               </span>
             )}
           </p>
@@ -345,7 +345,7 @@ export default function VoteView() {
             disabled={totalDotsSpent === 0 || submitting}
             className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-100 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer"
           >
-            {submitting ? 'Wird gespeichert...' : 'Abstimmung abschließen (Fertig)'}
+            {submitting ? 'Wird gespeichert ...' : 'Abstimmung abschließen'}
           </button>
         </div>
       </footer>
