@@ -35,6 +35,15 @@ jobs:
     - name: Run Playwright Tests
       run: npx playwright test
 
+    - name: Deploy Firestore Rules and Indexes
+      if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+      env:
+        FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_HOSTING_SERVICE_ACCOUNT }}
+        GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-service-account.json
+      run: |
+        echo "$FIREBASE_SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
+        npx --yes firebase-tools@15.40.0 deploy --only firestore --project dot-votes --non-interactive
+
     - name: Deploy to Firebase Hosting
       if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
       uses: FirebaseExtended/action-hosting-deploy@v0

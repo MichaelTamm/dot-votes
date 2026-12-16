@@ -46,7 +46,7 @@ test('2. Startseite - "Los geht\'s" leitet zur Anmeldung und dann zum Dashboard 
   await loginWithGoogle(page, pollOwner);
 
   // Successfully logged in, redirects to main dot-votes list (Dashboard)
-  await expect(page).toHaveURL(/.*\/dot-votes/);
+  await expect(page).toHaveURL("/aktuelle-abstimmungen");
   await expect(page.locator('h4:has-text("Deine Abstimmungen")')).toBeVisible();
 
   // Verify polls are rendered in the datagrid list
@@ -64,7 +64,7 @@ test('3. Dashboard - "Präsentieren" Button öffnet den Show-View', async ({
   activePollCode,
 }) => {
   // Pre-log in by navigating directly to dot-votes
-  await page.goto("/dot-votes");
+  await page.goto("/aktuelle-abstimmungen");
 
   // Log in
   await loginWithGoogle(page, pollOwner);
@@ -89,7 +89,7 @@ test("4. Formular - Erstellen einer neuen Abstimmung", async ({
   page,
   pollOwner,
 }) => {
-  await page.goto("/dot-votes/create");
+  await page.goto("/aktuelle-abstimmungen/create");
 
   // Fill login
   await loginWithGoogle(page, pollOwner);
@@ -115,7 +115,7 @@ test("4. Formular - Erstellen einer neuen Abstimmung", async ({
   await page.click('button[type="submit"]');
 
   // Should redirect back to list and show the new poll
-  await expect(page).toHaveURL(/.*\/dot-votes/);
+  await expect(page).toHaveURL("/aktuelle-abstimmungen");
   await expect(page.locator("text=Neues Team-Meeting Q1")).toBeVisible();
 });
 
@@ -184,4 +184,54 @@ test("5. Vote-View - Interaktive Dot-Vergabe, Zurücknehmen und Abschluss", asyn
   // Should transition to success screen with receipt
   await expect(page.locator("#vote-success-screen")).toBeVisible();
   await expect(page.locator("h2")).toContainText("Vielen Dank!");
+});
+
+test("6. Archiv - Abstimmung archivieren und wiederherstellen", async ({
+  page,
+  pollOwner,
+  activePollCode,
+  closedPollCode,
+}) => {
+  await page.goto("/aktuelle-abstimmungen");
+  await loginWithGoogle(page, pollOwner);
+
+  // Archive the active poll
+  const activePollRow = page.getByRole("row").filter({ hasText: activePollCode });
+  await activePollRow.getByRole("button", { name: "Archivieren" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Confirm" }).click();
+  await expect(activePollRow).toBeHidden();
+
+  // Only the archived poll is listed in the archive
+  await page.getByRole("menuitem", { name: "Archivierte Abstimmungen" }).click();
+  await expect(page).toHaveURL("/archivierte-abstimmungen");
+  await expect(activePollRow).toBeVisible();
+  await expect(page.locator(`text=${closedPollCode}`)).toBeHidden();
+
+  // Restore the poll by changing its status
+  await activePollRow.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.click("#poll-status-select");
+  await page.getByRole("option", { name: "Aktiv" }).click();
+  await page.click('button[type="submit"]');
+  await expect(page).toHaveURL("/archivierte-abstimmungen");
+  await expect(activePollRow).toBeHidden();
+
+  await page.getByRole("menuitem", { name: "Aktuelle Abstimmungen" }).click();
+  await expect(activePollRow).toBeVisible();
+});
+
+test("7. Dashboard - Sortierung nach Titel", async ({
+  page,
+  pollOwner,
+  activePollCode,
+  closedPollCode,
+}) => {
+  await page.goto("/aktuelle-abstimmungen");
+  await loginWithGoogle(page, pollOwner);
+
+  const codes = page.locator("tbody .font-mono");
+  await page.getByRole("button", { name: "Titel" }).click();
+  await expect(page).toHaveURL(/order=ASC/);
+  await expect(codes).toHaveText([closedPollCode, activePollCode]);
+  await page.getByRole("button", { name: "Titel" }).click();
+  await expect(codes).toHaveText([activePollCode, closedPollCode]);
 });

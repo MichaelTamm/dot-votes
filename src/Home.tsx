@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getPoll } from '../firebase';
+import { getPoll } from './firebase';
 import { ArrowRight, PlusCircle, CheckCircle, Vote } from 'lucide-react';
 
 export default function Home() {
@@ -34,7 +34,7 @@ export default function Home() {
   };
 
   const handleCreateClick = () => {
-    navigate('/dot-votes'); // Navigating to react-admin's resource list path which forces auth
+    navigate('/aktuelle-abstimmungen'); // Navigating to react-admin's resource list path which forces auth
   };
 
   return (
@@ -103,7 +103,7 @@ export default function Home() {
             </div>
             <h2 className="text-2xl lg:text-3xl font-extrabold mb-4">Eine Abstimmung erstellen</h2>
             <p className="text-indigo-200 mb-8 leading-relaxed">
-              Erstelle in wenigen Sekunden eine eigene interaktive Dot-Voting Kampagne. Lass dein Team Ideen sammeln, gewichten und in Echtzeit die beliebtesten Optionen küren.
+              Erstelle in wenigen Sekunden eine eigene interaktive Online-Abstimmung. Lass dein Team Ideen sammeln, gewichten und in Echtzeit die beliebtesten Optionen küren.
             </p>
 
             <ul className="space-y-3 mb-8 text-indigo-100 text-sm">

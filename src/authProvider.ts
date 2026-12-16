@@ -1,0 +1,39 @@
+import { AuthProvider } from 'react-admin';
+import { loginWithGoogle, signOutUser, getCurrentUserUid, getCurrentUser } from './firebase';
+
+export const authProvider: AuthProvider = {
+  login: async () => {
+    try {
+      await loginWithGoogle();
+      return Promise.resolve();
+    } catch (err: any) {
+      return Promise.reject(new Error(err.message || 'Login fehlgeschlagen.'));
+    }
+  },
+  logout: async () => {
+    await signOutUser();
+    return Promise.resolve();
+  },
+  checkAuth: () => {
+    const uid = getCurrentUserUid();
+    return uid ? Promise.resolve() : Promise.reject({ message: false });
+  },
+  checkError: (error) => {
+    const status = error?.status;
+    if (status === 401 || status === 403) return Promise.reject();
+    return Promise.resolve();
+  },
+  getPermissions: () => Promise.resolve(''),
+  getIdentity: () => {
+    const user = getCurrentUser();
+    if (user) {
+      const provider = user.providerData?.[0];
+      return Promise.resolve({
+        id: user.uid,
+        fullName: provider?.displayName ?? user.displayName ?? user.email ?? "",
+        avatar: provider?.photoURL ?? user.photoURL ?? undefined,
+      });
+    }
+    return Promise.reject();
+  },
+};

@@ -1,46 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getPoll, subscribeToVotes, updatePollStatus, Poll } from '../firebase';
+import { useGetOne } from 'react-admin';
+import { subscribeToVotes, updatePollStatus, Poll } from '../firebase';
 import { QrCode, Users, Trophy, Play, CheckCircle, RefreshCw, LogOut, ArrowLeft } from 'lucide-react';
 import { motion } from 'motion/react';
 
 export default function ShowView() {
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
-  const [poll, setPoll] = useState<Poll | null>(null);
   const [votes, setVotes] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+
+  const { data: poll, isPending, error, refetch } = useGetOne<Poll>(
+    'aktuelle-abstimmungen',
+    { id: code! },
+    { enabled: !!code }
+  );
 
   useEffect(() => {
     if (!code) return;
-
-    const loadPoll = async () => {
-      try {
-        const data = await getPoll(code);
-        if (data) {
-          setPoll(data);
-        } else {
-          setError('Diese Abstimmung existiert nicht.');
-        }
-      } catch (err) {
-        setError('Fehler beim Laden der Abstimmung.');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadPoll();
-
-    // Subscribe to live vote updates!
-    const unsubscribe = subscribeToVotes(code, (updatedVotes) => {
-      setVotes(updatedVotes);
-    });
-
+    const unsubscribe = subscribeToVotes(code, setVotes);
     return () => unsubscribe();
   }, [code]);
 
-  if (loading) {
+  if (isPending) {
     return (
       <div className="min-h-screen bg-[#f8f9fa] flex items-center justify-center font-sans">
         <p className="text-lg font-semibold text-slate-500 animate-pulse">Abstimmung wird geladen...</p>
@@ -52,9 +34,9 @@ export default function ShowView() {
     return (
       <div className="min-h-screen bg-[#f8f9fa] flex flex-col items-center justify-center font-sans px-4">
         <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center max-w-md shadow-sm">
-          <p className="text-red-600 font-bold text-lg mb-4">{error || 'Fehler beim Laden.'}</p>
+          <p className="text-red-600 font-bold text-lg mb-4">{'Diese Abstimmung existiert nicht.'}</p>
           <button 
-            onClick={() => navigate('/dot-votes')} 
+            onClick={() => navigate('/aktuelle-abstimmungen')} 
             className="px-6 py-2.5 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-all cursor-pointer"
           >
             Zurück zum Dashboard
@@ -67,7 +49,6 @@ export default function ShowView() {
   const voteUrl = `${window.location.origin}/abstimmung/${code}`;
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(voteUrl)}`;
 
-  // Calculate results mapping option index/title to dots count
   const results: Record<string, number> = {};
   poll.options.forEach(opt => {
     results[opt.title] = 0;
@@ -84,19 +65,15 @@ export default function ShowView() {
 
   const participantCount = votes.length;
   const totalDotsAllocated = Object.values(results).reduce((sum, d) => sum + d, 0);
-  
-  // Calculate max possible dots if we expect e.g. participantCount * dotsPerVoter
   const maxPossibleDots = participantCount * poll.dotsPerVoter;
   const votingProgressPercent = maxPossibleDots > 0 ? Math.round((totalDotsAllocated / maxPossibleDots) * 100) : 0;
-
-  // Option ranking helper for a "winner highlight" effect
   const maxVotesReceived = Math.max(...Object.values(results), 0);
 
   const handleToggleStatus = async () => {
     const nextStatus = poll._status === 'active' ? 'closed' : 'active';
     try {
       await updatePollStatus(code, nextStatus);
-      setPoll(prev => prev ? { ...prev, _status: nextStatus } : null);
+      refetch();
     } catch (err) {
       alert('Fehler beim Ändern des Status.');
     }
@@ -110,7 +87,7 @@ export default function ShowView() {
         <div className="flex items-center gap-3">
           <button 
             id="back-to-dashboard-header"
-            onClick={() => navigate('/dot-votes')}
+            onClick={() => navigate('/aktuelle-abstimmungen')}
             className="text-slate-400 hover:text-slate-600 transition-colors mr-2 cursor-pointer"
             title="Zurück zum Dashboard"
           >
@@ -270,7 +247,7 @@ export default function ShowView() {
         </div>
       </div>
 
-      {/* Bottom Live Stats Bar (Geometric Balance footer style) */}
+      {/* Bottom Live Stats Bar */}
       <footer className="fixed bottom-0 left-0 right-0 h-24 bg-white border-t border-slate-200 flex items-center justify-between px-8 z-40 shadow-xl">
         <div className="flex gap-6 items-center">
           <div className="bg-slate-50 px-5 py-2.5 rounded-xl border border-slate-100 flex items-center gap-3">
@@ -307,7 +284,7 @@ export default function ShowView() {
         <div>
           <button 
             id="back-to-dashboard-footer"
-            onClick={() => navigate('/dot-votes')} 
+            onClick={() => navigate('/aktuelle-abstimmungen')} 
             className="px-6 py-3 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl font-bold transition-all text-sm flex items-center gap-2 cursor-pointer"
           >
             <LogOut size={16} />

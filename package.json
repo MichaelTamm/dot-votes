@@ -6,7 +6,7 @@
   "scripts": {
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "emulator:start": "firenook emulators:start --project emulator-project-id",
+    "emulator:start": "firenook emulators:start --project emulator-project-id --strict-indexes",
     "emulator:stop": "fuser -k -TERM 8180/tcp || echo 'Firenook is not running'",
     "test": "playwright test",
     "dev": "vite --port=3000",
@@ -20,7 +20,8 @@
     "motion": "12.42.2",
     "react": "19.2.7",
     "react-admin": "5.15.1",
-    "react-dom": "19.2.7"
+    "react-dom": "19.2.7",
+    "zod": "4.4.3"
   },
   "devDependencies": {
     "@playwright/test": "1.61.1",

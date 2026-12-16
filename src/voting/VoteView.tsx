@@ -20,22 +20,19 @@ export default function VoteView() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   
-  // Voting state
   const [assignedDots, setAssignedDots] = useState<Record<string, number>>({});
   const [clickHistory, setClickHistory] = useState<string[]>([]);
   const [votedSuccessfully, setVotedSuccessfully] = useState(false);
 
-  // 1. Authenticate voter anonymously and load Poll
+  // Authenticate voter anonymously and load Poll
   useEffect(() => {
     if (!code) return;
 
     const initializeVoterAndPoll = async () => {
       try {
-        // Authenticate anonymously
         const user = await signInAnonymously();
         setUserId(user.uid);
 
-        // Fetch Poll data
         const data = await getPoll(code);
         if (data) {
           if (data._status === 'archived') {
@@ -45,7 +42,6 @@ export default function VoteView() {
           }
           setPoll(data);
 
-          // Check if this voter already voted successfully in the past
           const localSuccessKey = `vote_success_${code}_${user.uid}`;
           const localVotesKey = `vote_data_${code}_${user.uid}`;
           
@@ -56,7 +52,6 @@ export default function VoteView() {
               setAssignedDots(JSON.parse(savedVotes));
             }
           } else {
-            // Restore any draft vote allocation from localStorage if page reloaded
             const localDraftKey = `vote_draft_${code}_${user.uid}`;
             const localHistoryKey = `vote_history_${code}_${user.uid}`;
             const savedDraft = localStorage.getItem(localDraftKey);
@@ -94,7 +89,7 @@ export default function VoteView() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#f8f9fa] flex items-center justify-center font-sans">
-        <p className="text-lg font-semibold text-slate-500 animate-pulse">Abstimmungskampagne wird geladen...</p>
+        <p className="text-lg font-semibold text-slate-500 animate-pulse">Abstimmung wird geladen...</p>
       </div>
     );
   }
@@ -115,15 +110,13 @@ export default function VoteView() {
     );
   }
 
-  // Calculate total spent dots
   const totalDotsSpent = Object.values(assignedDots).reduce((sum, val) => sum + val, 0);
   const remainingDots = poll.dotsPerVoter - totalDotsSpent;
 
-  // Handle clicking on an option card
   const handleAddDot = (optionTitle: string) => {
-    if (poll._status !== 'active') return; // Can only vote if active
-    if (votedSuccessfully) return; // Can't change submitted votes
-    if (remainingDots <= 0) return; // No dots left
+    if (poll._status !== 'active') return;
+    if (votedSuccessfully) return;
+    if (remainingDots <= 0) return;
 
     setAssignedDots(prev => ({
       ...prev,
@@ -132,7 +125,6 @@ export default function VoteView() {
     setClickHistory(prev => [...prev, optionTitle]);
   };
 
-  // Undo / Take back the last dot clicked
   const handleTakeBackDot = () => {
     if (clickHistory.length === 0) return;
     if (votedSuccessfully) return;
@@ -152,7 +144,6 @@ export default function VoteView() {
     });
   };
 
-  // Finalize voting (Fertig)
   const handleFinalize = async () => {
     if (totalDotsSpent === 0) {
       alert('Bitte verteile mindestens einen Dot, bevor du abstimmst!');
@@ -162,7 +153,6 @@ export default function VoteView() {
 
     setSubmitting(true);
     try {
-      // Submits dot values to subcollection /dot-votes/<code>/dots/<userId>
       await submitVotes(
         code, 
         userId, 
@@ -170,11 +160,9 @@ export default function VoteView() {
         navigator.userAgent
       );
 
-      // Save success state locally to prevent re-voting
       localStorage.setItem(`vote_success_${code}_${userId}`, 'true');
       localStorage.setItem(`vote_data_${code}_${userId}`, JSON.stringify(assignedDots));
       
-      // Clean drafts
       localStorage.removeItem(`vote_draft_${code}_${userId}`);
       localStorage.removeItem(`vote_history_${code}_${userId}`);
       
@@ -186,7 +174,6 @@ export default function VoteView() {
     }
   };
 
-  // Success screen rendered when user voted
   if (votedSuccessfully) {
     return (
       <div id="vote-success-screen" className="min-h-screen bg-[#f8f9fa] flex flex-col items-center justify-center font-sans px-4">
@@ -231,7 +218,6 @@ export default function VoteView() {
     );
   }
 
-  // Active voting state screen
   const isAllDotsSpent = remainingDots === 0;
 
   return (

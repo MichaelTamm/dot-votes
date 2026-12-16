@@ -63,4 +63,7 @@ export const appTheme = createTheme({
       },
     },
   },
+  sidebar: {
+    width: 300,
+  }
 });

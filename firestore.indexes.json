@@ -1,0 +1,113 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "dot-votes",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "_metadata.owner",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "_status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "_metadata.createdAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "dot-votes",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "_metadata.owner",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "_status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "_metadata.createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "dot-votes",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "_metadata.owner",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "_status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "title",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "dot-votes",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "_metadata.owner",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "_status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "title",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "dot-votes",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "_metadata.owner",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "_status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "dotsPerVoter",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "dot-votes",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "_metadata.owner",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "_status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "dotsPerVoter",
+          "order": "DESCENDING"
+        }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}
